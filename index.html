@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ondas vs Fortem — Deep Research Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ondas: #2B8AFF;
+  --fortem: #FF6B35;
+  --bg: #0A0D12;
+  --bg2: #10141C;
+  --bg3: #161C28;
+  --bg4: #1C2436;
+  --text: #E2E8F2;
+  --text2: #8896AD;
+  --border: #1E2A3E;
+  --green: #34D399;
+  --red: #EF4444;
+  --yellow: #FBBF24;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Source Sans 3', sans-serif; line-height: 1.7; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.serif { font-family: 'Playfair Display', Georgia, serif; }
+
+/* NAVIGATION */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,13,18,0.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; white-space: nowrap;
+}
+nav a {
+  display: inline-block; padding: 13px 16px;
+  font-size: 12px; font-weight: 500; color: var(--text2);
+  text-decoration: none; text-transform: uppercase; letter-spacing: 0.8px;
+  border-bottom: 2px solid transparent; transition: all 0.2s;
+}
+nav a:hover { color: var(--text); border-bottom-color: var(--ondas); }
+
+/* MAIN */
+main { max-width: 960px; margin: 0 auto; padding: 0 28px 80px; }
+
+/* HERO */
+.hero {
+  padding: 56px 28px 48px;
+  background: linear-gradient(160deg, var(--bg) 0%, #0F1520 40%, #111A2A 70%, var(--bg) 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; top: -80px; right: -60px;
+  width: 350px; height: 350px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(43,138,255,0.06) 0%, transparent 70%);
+}
+.hero::after {
+  content: ''; position: absolute; bottom: -100px; left: -40px;
+  width: 280px; height: 280px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,107,53,0.04) 0%, transparent 70%);
+}
+.hero-inner { max-width: 960px; margin: 0 auto; position: relative; }
+
+/* SECTIONS */
+section { margin-bottom: 56px; scroll-margin-top: 56px; }
+.stitle {
+  margin-bottom: 28px; padding-left: 20px;
+  border-left: 3px solid; border-image: linear-gradient(180deg, var(--ondas), var(--fortem)) 1;
+}
+.stitle h2 { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
+.stitle .sub { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; padding: 24px; margin-bottom: 16px;
+}
+.card-alt { background: var(--bg3); }
+
+/* BADGES */
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700;
+  letter-spacing: 1.2px; text-transform: uppercase;
+}
+.badge-ondas { background: rgba(43,138,255,0.12); color: var(--ondas); border: 1px solid rgba(43,138,255,0.25); }
+.badge-fortem { background: rgba(255,107,53,0.12); color: var(--fortem); border: 1px solid rgba(255,107,53,0.25); }
+.badge-green { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+.badge-red { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+
+/* STATS ROW */
+.stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.stat {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px 18px; flex: 1; min-width: 140px;
+}
+.stat-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.2px; font-family: 'JetBrains Mono', monospace; }
+.stat-val { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; margin-top: 4px; }
+.stat-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* COMPARISON TABLE */
+.comp-table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 16px 0; }
+.comp-table th { background: var(--bg3); padding: 12px 14px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+.comp-table th.ondas-col { color: var(--ondas); }
+.comp-table th.fortem-col { color: var(--fortem); }
+.comp-table td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+.comp-table td:first-child { font-weight: 600; color: var(--text2); background: var(--bg3); width: 22%; }
+.comp-table td:nth-child(2) { border-left: 1px solid var(--border); width: 39%; }
+.comp-table td:nth-child(3) { border-left: 1px solid var(--border); width: 39%; }
+.comp-table tr:last-child td { border-bottom: none; }
+.hl-ondas { background: rgba(43,138,255,0.05) !important; }
+.hl-fortem { background: rgba(255,107,53,0.05) !important; }
+
+/* TIMELINE */
+.tl-item { display: flex; gap: 14px; margin-bottom: 4px; }
+.tl-year { width: 52px; flex-shrink: 0; text-align: right; padding-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); font-weight: 600; }
+.tl-line { width: 2px; background: var(--border); flex-shrink: 0; position: relative; }
+.tl-dot { position: absolute; top: 15px; left: -5px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bg); }
+.tl-dot-ondas { background: var(--ondas); box-shadow: 0 0 8px rgba(43,138,255,0.3); }
+.tl-dot-fortem { background: var(--fortem); box-shadow: 0 0 8px rgba(255,107,53,0.3); }
+.tl-content { flex: 1; padding: 8px 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: 0 6px 6px 0; margin-bottom: 6px; }
+.tl-ondas { border-left: 3px solid var(--ondas); }
+.tl-fortem { border-left: 3px solid var(--fortem); }
+.tl-title { font-size: 14px; font-weight: 600; color: var(--text); margin: 4px 0; }
+.tl-detail { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* PRODUCT CARDS */
+.products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin: 16px 0; }
+.prod-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+.prod-card h4 { font-family: 'Playfair Display', serif; font-size: 17px; margin: 8px 0 6px; }
+.prod-card p { font-size: 12.5px; color: var(--text2); line-height: 1.65; margin-bottom: 10px; }
+.prod-specs { border-top: 1px solid var(--border); padding-top: 8px; }
+.prod-spec { display: flex; justify-content: space-between; padding: 3px 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+.prod-spec span:first-child { color: var(--text2); }
+
+/* DUAL COLUMNS */
+.dual { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+@media (max-width: 700px) { .dual { grid-template-columns: 1fr; } }
+
+/* COMPARABLES */
+.comp-snippet { background: var(--bg3); border: 1px dashed var(--border); border-radius: 6px; padding: 14px 18px; margin-bottom: 10px; }
+.comp-snippet strong { font-size: 14px; }
+.comp-snippet p { font-size: 12.5px; color: var(--text2); margin-top: 4px; line-height: 1.65; }
+
+/* ACQ TABLE */
+.acq-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: 12px 0; }
+.acq-table th { background: var(--bg3); padding: 10px 12px; text-align: left; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text2); border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; }
+.acq-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.5; }
+.acq-table tr:last-child td { border-bottom: none; }
+.acq-table tr:hover { background: rgba(43,138,255,0.03); }
+
+/* LISTS */
+.detail-list { padding-left: 18px; margin: 8px 0; }
+.detail-list li { font-size: 13px; color: var(--text2); margin-bottom: 6px; line-height: 1.65; }
+.detail-list li strong { color: var(--text); }
+
+/* CALLOUT */
+.callout { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 20px; font-size: 13.5px; line-height: 1.75; color: var(--text2); margin: 16px 0; }
+.callout strong { color: var(--text); }
+.callout .label { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; display: block; }
+
+/* EXPANDABLE */
+.expand-btn { background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 10px 16px; color: var(--text); font-size: 13px; font-weight: 600; cursor: pointer; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; margin: 8px 0; transition: background 0.2s; }
+.expand-btn:hover { background: var(--bg4); }
+.expand-content { display: none; padding: 16px; background: var(--bg2); border: 1px solid var(--border); border-top: none; border-radius: 0 0 6px 6px; margin-top: -9px; margin-bottom: 8px; }
+.expand-content.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="mono" style="font-size:11px;letter-spacing:3px;color:var(--text2);margin-bottom:12px;">DEEP RESEARCH REPORT &bull; FEBRUARY 2026</div>
+    <h1 class="serif" style="font-size:46px;font-weight:900;line-height:1.08;background:linear-gradient(135deg,var(--ondas),var(--text),var(--fortem));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Ondas vs. Fortem</h1>
+    <p style="font-size:17px;color:var(--text2);max-width:640px;margin-top:14px;font-weight:300;">Two companies. One explosive market. Every dimension compared — profiles, timelines, products, financials, contracts, risks, and the $20 billion counter-UAS landscape.</p>
+    <div style="display:flex;gap:24px;margin-top:22px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:20px;height:3px;background:var(--ondas);border-radius:2px;"></div><span style="font-size:13px;color:var(--ondas);font-weight:600;">Ondas Inc. (NASDAQ: ONDS)</span></div>
+      <div style="display:flex;align-items:center;gap:8px;"><div style="width:20px;height:3px;background:var(--fortem);border-radius:2px;"></div><span style="font-size:13px;color:var(--fortem);font-weight:600;">Fortem Technologies (Private)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#exec">Exec Summary</a>
+  <a href="#profiles">Profiles</a>
+  <a href="#acq">Acquisitions</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#products">Products</a>
+  <a href="#financials">Financials</a>
+  <a href="#contracts">Contracts</a>
+  <a href="#market">Market</a>
+  <a href="#comps">Comparables</a>
+  <a href="#analysis">Analysis</a>
+</nav>
+
+<main>
+
+<!-- ======== EXECUTIVE SUMMARY ======== -->
+<section id="exec" style="margin-top:40px;">
+  <div class="stitle"><h2>Executive Summary</h2><div class="sub">The 60-second briefing</div></div>
+
+  <div class="card" style="font-size:14px;line-height:1.8;">
+    <p style="margin-bottom:14px;"><strong>Ondas Holdings (NASDAQ: ONDS)</strong> and <strong>Fortem Technologies</strong> represent two fundamentally different approaches to the same explosive market: counter-UAS and autonomous defense systems. Ondas is a publicly traded company that has undergone one of the most aggressive transformation arcs in recent defense-tech history — pivoting from an industrial wireless provider (FullMAX SDR platform for railroads) into a multi-domain autonomous defense conglomerate through at least 10 acquisitions since 2020, spending over $400 million on M&A. Fortem is a privately held, venture-backed pure-play counter-drone company that has built its technology largely in-house over 8+ years, focused on a single deeply integrated product family: the SkyDome System (TrueView radar + DroneHunter interceptor + SkyDome Manager C2 software).</p>
+    <p style="margin-bottom:14px;">As of February 13, 2026: <strong style="color:var(--ondas)">Ondas</strong> trades at ~$9.31/share with a market cap of ~$3.8B, has raised over $1.85 billion in equity capital, projects 2026 revenue of $170–$180 million, and holds a pro-forma cash balance exceeding $1.5 billion. <strong style="color:var(--fortem)">Fortem</strong> has raised ~$69–$79 million in venture funding from strategic investors including Lockheed Martin, Boeing, Toshiba, and DCVC, reports approximately $33.4 million in revenue, recently had its DroneHunter selected as the FIRST purchase under the Pentagon's Replicator 2 initiative, and remains the only company authorized to deploy a drone-on-drone kinetic interceptor in US airspace.</p>
+    <p>The counter-UAS market is estimated at <strong>$6.64 billion in 2025</strong> and projected to reach <strong>$20.31 billion by 2030</strong> at a 25.1% CAGR (MarketsandMarkets). DroneShield's broader analysis pegs the total addressable market for counter-uncrewed-systems at <strong>$63 billion</strong>. Both companies are positioned in one of the fastest-growing defense technology segments globally, driven by drone proliferation in Ukraine, the Middle East, and emerging domestic threats.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">C-UAS Market 2025</div><div class="stat-val">$6.6B</div><div class="stat-sub">25.1% CAGR → $20.3B by 2030</div></div>
+    <div class="stat"><div class="stat-label">ONDS Market Cap</div><div class="stat-val" style="color:var(--ondas);">$3.8B</div><div class="stat-sub">~424M shares out / $9.31 per share</div></div>
+    <div class="stat"><div class="stat-label">Fortem Total Raised</div><div class="stat-val" style="color:var(--fortem);">$79M</div><div class="stat-sub">Privately held, Series B</div></div>
+    <div class="stat"><div class="stat-label">ONDS Cash</div><div class="stat-val" style="color:var(--green);">$1.5B+</div><div class="stat-sub">Pro-forma Dec 31, 2025 (incl. $959M Jan offering)</div></div>
+  </div>
+</section>
+
+<!-- ======== COMPANY PROFILES ======== -->
+<section id="profiles">
+  <div class="stitle"><h2>Company Profiles</h2><div class="sub">Identity, leadership & DNA</div></div>
+
+  <div class="dual">
+    <!-- ONDAS PROFILE -->
+    <div class="card" style="border-top:3px solid var(--ondas);">
+      <span class="badge badge-ondas">ONDAS INC. (ONDS)</span>
+      <div style="margin-top:14px;font-size:13px;color:var(--text2);line-height:1.75;">
+        <p><strong style="color:var(--text)">Founded:</strong> 2014 by Eric Brock and Stewart Kantor as a wireless technology company for mission-critical industrial applications. Went public via reverse merger with Zev Ventures Inc.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">HQ:</strong> West Palm Beach, Florida (relocated from Boston, MA in January 2026). Additional offices in California, Israel, India, and the UK (pending Rotron Aero close).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Status:</strong> Public — NASDAQ: ONDS. Renamed from "Ondas Holdings Inc." to "Ondas Inc." in January 2026.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Employees:</strong> ~108–113 (pre-acquisition count; likely significantly higher post-Roboteam and Sentrycs closings)</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">CEO:</strong> Eric Brock — Chairman, President, CEO. Age 54. In role since 2018. Co-founder.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">OAS Co-CEO:</strong> Brig. Gen. (res.) Oshri Lugassy — former Chief of IDF Combat Engineering Corps, previously VP Sales & Marketing at Rafael Advanced Defense Systems.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">OAS President:</strong> Meir Kliner — co-founder of Airobotics.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">CFO:</strong> Neil Laird, age 72.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">COO/General Counsel:</strong> General Patrick Huston — appointed COO while continuing as General Counsel.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Business Units:</strong> Three segments — (1) Ondas Autonomous Systems (OAS): the growth engine, (2) Ondas Capital: $150M investment arm for sourcing combat-proven tech from Ukraine, (3) Ondas Networks: legacy FullMAX wireless platform for rail/utilities.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Subsidiaries (as of Feb 13, 2026):</strong> American Robotics, Airobotics, Iron Drone, Sentrycs (closed Jan 9, 2026), Apeiro Motion, Roboteam Ltd., 4M Defense, Insight Intelligent Sensors, S.P.O. Smart Precision Optics, Ardenna. Pending: Rotron Aerospace (UK, definitive agreement signed Feb 11, 2026 — adds Talon VTOL series and Defendor autonomous attack system).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Strategy:</strong> Aggressive acquisition-led "roll-up" — at least 10 acquisitions since 2020, assembling a multi-domain autonomous defense ecosystem spanning air, ground, cyber, and subsurface domains. Operates a "System-of-Systems" architecture integrating all subsidiaries under one command framework. Uses public market capital ($1.85B+ raised) to acquire battle-tested companies — primarily Israeli — and scale them globally. Also launched Ondas Capital with $150M budget for "Technology Bridge" strategy connecting combat-proven Ukrainian unmanned technologies to US and European markets.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Original Business:</strong> Industrial wireless provider — FullMAX Software Defined Radio platform for private wide-area broadband. Primary market was railroads (AAR adopted IEEE 802.16t "dot16" as wireless standard for all frequencies). Revenue from Networks has lagged significantly; the company's growth narrative is now almost entirely driven by OAS.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Revenue Model:</strong> Hardware sales (drones, interceptors, UGVs, optical components), Drone-as-a-Service (DaaS) subscriptions, maintenance/software licensing, and project-based government contracts.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Stock Performance:</strong> ONDS surged over 350% in the past year (late 2024 to early 2026), rising from the ~$2 range to peaks above $16. Currently ~$9.31. One of the best-performing stocks on Wall Street in 2025.</p>
+      </div>
+    </div>
+
+    <!-- FORTEM PROFILE -->
+    <div class="card" style="border-top:3px solid var(--fortem);">
+      <span class="badge badge-fortem">FORTEM TECHNOLOGIES</span>
+      <div style="margin-top:14px;font-size:13px;color:var(--text2);line-height:1.75;">
+        <p><strong style="color:var(--text)">Founded:</strong> 2016 by Adam Robertson (CTO) in Pleasant Grove, Utah. Original mission: deliver ultra-small C-SWAP (cost, size, weight, and power) radar to enable the autonomous revolution.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">HQ:</strong> Lindon, Utah (new 51,000 sq ft facility opened June 2025 — more than doubles prior capacity. Includes 10,000 sq ft dedicated manufacturing, on-site flight testing). Also has D.C. metro area office (opened Dec 2022).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Status:</strong> Private — Series B. No IPO announced. No SPAC rumors publicly.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Employees:</strong> ~119 as of Dec 2023 (10% YoY growth). Likely 130–150+ by Feb 2026 given new facility and expansion.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">CEO:</strong> Jon Gruen. Previous CEO was Timothy Bean (through Series A era). Gruen leads defense go-to-market and government relations.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">COO:</strong> Jim Housinger — oversees manufacturing and operations at new Lindon facility.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">CTO/Co-Founder:</strong> Adam Robertson — technical architect of TrueView radar and DroneHunter systems.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">CFO:</strong> Tom Thebes (appointed August 2023). Previous CFO: Greer Carper (ex-Boeing Investing Principal, hired Aug 2022).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">SVP US Sales:</strong> Shane Shamblin (appointed July 2025).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Total Funding:</strong> $69.1M–$79.3M across 5 rounds (sources vary between Tracxn at $69.1M and PitchBook at $79.3M). Most recent: $30.5M in 2025. Previous rounds include: Seed (May 2017), Series A $15M (2019, led by DCVC w/ Boeing + Mubadala), additional rounds, Series B $17.8M (Feb 2023, led by Lockheed Martin Ventures).</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Key Investors:</strong> Lockheed Martin Ventures (led Series B), Boeing, Toshiba, DCVC, Signia Venture Partners, Mubadala Investment Company (Abu Dhabi sovereign wealth), AE Industrial Partners, AIM13/Crumpton Ventures, Hanwha Aerospace (South Korea), Kyber Knight Capital, Lago Innovation Fund. These are overwhelmingly strategic defense/industrial investors — not financial VCs.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Strategy:</strong> Organic, in-house development of a fully integrated end-to-end C-UAS system. ALL core products (TrueView radar, DroneHunter interceptor, SkyDome C2 software, FireThorn munition) developed internally. No major acquisitions. Products designed from the ground up to work together. Vertical integration philosophy similar to SpaceX or Anduril's hardware approach. Recently expanding into lethal effects (FireThorn) and utility/grid protection partnerships.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Core Focus:</strong> Pure-play counter-UAS since day one. Also advancing FAA-certified radar for commercial airspace safety and Advanced Air Mobility (AAM). Self-describes as the "global leader in airspace security."</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Revenue:</strong> ~$33.4M according to Latka/GetLatka. Not independently auditable since private.</p>
+        <p style="margin-top:8px"><strong style="color:var(--text)">Operational Stats:</strong> 70,000+ test flights. 5,500+ drone captures (including combat ops). DroneHunter systems deployed in active operations in Ukraine, Middle East, and East Asia. Sole kinetic C-UAS provider for both FIFA World Cups (Qatar 2022, US 2026). Presidential Inauguration security (Jan 2025). Key partnerships: Southern States LLC (grid protection), MBDA (Sky Warden effector), SkySafe (detection+mitigation), INTRA Defense Technologies (Saudi Arabia), Mikuni Corporation (Japan), Skycharge (autonomous charging).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="label" style="color:var(--yellow);">DNA Comparison</span>
+    These two companies represent fundamentally different philosophies. <strong style="color:var(--ondas)">Ondas</strong> is executing a "platform play" — using public market capital to acquire battle-tested companies (primarily Israeli) and integrating them under one roof. This is reminiscent of how L3 Technologies and Harris merged to form L3Harris, or how Palantir assembled capabilities through acquisitions and partnerships. The bet is that breadth wins: customers want a single vendor for air + ground + cyber + ISR + comms.<br><br>
+    <strong style="color:var(--fortem)">Fortem</strong> is building a "product play" — one deeply integrated, in-house product family refined over 8+ years with obsessive control over every component. Every TrueView radar talks natively to every DroneHunter, which is coordinated by SkyDome Manager. No integration seams, no third-party dependencies. This is more akin to how SpaceX or Anduril's Lattice platform operates: vertically integrated, iterative, with deep moats built through engineering excellence rather than M&A. The bet is that depth wins: the best kinetic interceptor with the best AI radar and the best C2 software will be the default choice.<br><br>
+    A critical cultural difference: Ondas is led by Israeli defense veterans (Lugassy from Rafael, Kliner from Airobotics) and American finance/telecom executives (Brock). Fortem is led by Utah-based engineers and defense operators. Ondas draws from the Israeli "startup nation" defense ecosystem. Fortem draws from the American DoD acquisition reform ecosystem (G-TEAD, Replicator, DIU).
+  </div>
+</section>
+
+<!-- ======== ACQUISITIONS ======== -->
+<section id="acq">
+  <div class="stitle"><h2>Ondas Acquisition Spree</h2><div class="sub">The roll-up strategy in detail</div></div>
+
+  <p style="font-size:13.5px;color:var(--text2);margin-bottom:16px;">Ondas has completed at least 10 acquisitions since 2020, spending over $400 million in cash and stock. This is the most aggressive M&A strategy in the sub-$5B defense tech sector. The company has an active pipeline of 20+ additional targets representing over $500M in potential additional revenue.</p>
+
+  <table class="acq-table" style="border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+    <thead>
+      <tr><th>Company</th><th>Date</th><th>Price</th><th>What It Adds</th><th>Origin</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong style="color:var(--text)">American Robotics</strong></td><td>2020–2021</td><td>~$70.6M (cash + stock)</td><td>Optimus/Scout autonomous drone-in-a-box. First FAA BVLOS approval without on-site operator. Now the platform holding FAA and Blue UAS certifications.</td><td>USA (MA)</td></tr>
+      <tr><td><strong style="color:var(--text)">Airobotics</strong></td><td>Late 2022</td><td>~$15M</td><td>Israeli autonomous drone platform. FAA approval for operations over populated areas. Merged into American Robotics operations. Meir Kliner (co-founder) became OAS President.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Iron Drone</strong></td><td>Q2 2025</td><td>Not disclosed</td><td>Iron Drone Raider autonomous counter-UAS interception platform. Combat-proven in Israeli defense. Uses net-based kinetic capture. Now the core C-UAS product driving European airport orders.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">S.P.O. Smart Precision Optics</strong></td><td>Q3 2025</td><td>Controlling interest</td><td>Advanced precision optical components and systems supporting missile defense, high-power laser, and counter-drone applications.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Insight Intelligent Sensors</strong></td><td>Q3 2025</td><td>Controlling interest</td><td>AI-powered electro-optical and situational-awareness technologies. Sensor performance comparable to top tactical systems across air, ground, and maritime.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Apeiro Motion</strong></td><td>Q3 2025</td><td>Not disclosed</td><td>Advanced UGVs, quadrupedal robots, fiber-optic communication spools for jam-proof drone/UGV connectivity. Combat-proven spools entering US production.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">4M Defense</strong></td><td>Q3 2025</td><td>Controlling interest</td><td>AI-driven autonomous demining — landmine, IED, UXO detection and clearance. Just secured $30M multi-year demining program in Israel (Feb 2026).</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Sentrycs (Sentry CS Ltd.)</strong></td><td>Announced Nov 2025; Closed Jan 9, 2026</td><td>~$125M cash + ~$100M stock</td><td>Cyber-over-RF (CoRF) counter-UAS technology. Protocol-manipulation drone takeover without jamming. Deployed in 25+ countries. Largest single Ondas acquisition by price.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Roboteam Ltd.</strong></td><td>Dec 2025</td><td>~$80M</td><td>Tactical UGVs for EOD, ISR, route clearance, urban ops. Used by military/security forces in 30+ countries. Combat-proven modular ground robotics.</td><td>Israel</td></tr>
+      <tr><td><strong style="color:var(--text)">Rotron Aerospace</strong> (pending)</td><td>Feb 11, 2026 (definitive agreement)</td><td>Cash + stock (undisclosed)</td><td>Long-range UAS (Talon VTOL series), autonomous strike platforms (Defendor attack system), propulsion technology. Founded 2008. Vertically integrated UK engineering and manufacturing. Adds UK/NATO defense footprint and long-endurance UAV capabilities for contested environments.</td><td>UK</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="label" style="color:var(--red);">Blocked Acquisition Attempt</span>
+    As of January 2026, the Israeli Defense Ministry froze Ondas' reported ~$100M bid to acquire the software company behind the Iron Dome missile defense system. Market sources quoted in Calcalist expressed concern over Ondas' rapid expansion pace, with one stating: "This is how bubbles behave, it's reminiscent of the SPAC wave at the beginning of the decade." The source added that the "Iron Dome" brand is a "luxury brand" that Ondas needs to "impress investors in future fundraising rounds and to open doors." This regulatory friction highlights the risk of Ondas' acquisition-heavy strategy, particularly in Israeli defense where government approval is required.
+  </div>
+
+  <div class="callout">
+    <span class="label" style="color:var(--fortem);">Fortem's Approach: Zero Acquisitions</span>
+    Fortem Technologies has made <strong>zero acquisitions</strong> and <strong>zero investments</strong> in other companies (confirmed by Tracxn). Everything in their product portfolio — TrueView radar, DroneHunter interceptor, SkyDome Manager, FireThorn munition, DroneKiller — was developed in-house. The only external additions have been partnerships (Southern States LLC for grid protection, Skycharge for autonomous charging, Mikuni Corporation for Japan). Their strategic investors (Lockheed Martin, Boeing, Toshiba) provide industry access and technical support without Fortem surrendering equity control to acquirers. This is the anti-rollup model.
+  </div>
+</section>
+
+<!-- ======== TIMELINE ======== -->
+<section id="timeline">
+  <div class="stitle"><h2>Combined Timeline</h2><div class="sub">Parallel paths to counter-UAS dominance — every major milestone</div></div>
+
+  <div class="tl-item"><div class="tl-year">2014</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Ondas Holdings Founded</div><div class="tl-detail">Eric Brock and Stewart Kantor found Ondas as a wireless technology company targeting mission-critical industrial applications. Initial focus: FullMAX Software Defined Radio for private networks serving rail, energy, mining, and utilities. Headquartered in Sunnyvale, CA (later moved to Waltham, then Boston, MA).</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2016</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Fortem Technologies Founded</div><div class="tl-detail">Adam Robertson founds Fortem in Pleasant Grove, Utah. Mission: deliver ultra-small C-SWAP radar to enable autonomous aerial operations. Initial R&D focus on TrueView radar technology — a compact, AI-powered AESA radar that can detect small drones in cluttered environments. From day one, the company's DNA is counter-UAS and airspace safety.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2017</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Seed Funding Round</div><div class="tl-detail">First funding raised May 2017. Validates the TrueView radar concept and begins DroneHunter prototype development. Early-stage investors include DCVC and Signia Venture Partners.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2018</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Ondas Goes Public via Reverse Merger</div><div class="tl-detail">Completes reverse merger with Zev Ventures Inc. to become publicly listed on NASDAQ. Eric Brock assumes CEO role. Company focus remains industrial wireless networking — FullMAX platform targeting railroads, utilities, and oil/gas operators needing secure private broadband in remote environments.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2019</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Series A: $15 Million</div><div class="tl-detail">Boeing and Mubadala Investment Company (Abu Dhabi sovereign wealth fund) join existing investors DCVC and Signia Venture Partners. DroneHunter enters production. TrueView radar validated for BVLOS drone operations. CEO Timothy Bean states the company is "cracking the difficult BVLOS challenge" to unlock autonomous air taxis and lifesaving deliveries. Strategic investor caliber signals serious defense industry credibility early.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2020</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">American Robotics Acquired (~$70.6M)</div><div class="tl-detail">The pivotal acquisition that transforms Ondas from a wireless company to an autonomous systems company. American Robotics is the FIRST company to receive FAA approval for fully automated drone operations without human oversight. Their Scout System (later rebranded Optimus) is a drone-in-a-box platform for industrial monitoring. Acquired for approximately $70.6 million in cash and stock. This marks Ondas' entry into the autonomous drone market.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2020</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">DroneHunter F700 Launched + US Army Selection</div><div class="tl-detail">Next-generation F700 interceptor wins Security Today's New Product of the Year Award. Large US police agency equipped with TrueView radars. Selected by US Army to advance to Phase Two of competitive xTechSearch Five program. Government Advisory Board formed. DroneHunter "Warning Mode" capability added for graduated response. INTERPOL webinar on urban drone threats.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2021</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">International Expansion</div><div class="tl-detail">DroneHunter F700 and SkyDome System cleared for international shipment to multiple countries. Partnership with Japan's Mikuni Corporation for civilian event security and critical infrastructure protection. DroneHangar product introduced for autonomous 24/7 operations. Growing global customer base.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2022</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Airobotics Acquired (~$15M)</div><div class="tl-detail">July 2022 term sheet; closed late 2022. Airobotics is an Israeli autonomous drone company listed on Tel Aviv Stock Exchange (TASE: AIRO). Had previously received FAA approval to operate drones over populated areas. Acquisition price approximately $15 million. Operations later merged with American Robotics. Meir Kliner (Airobotics co-founder) becomes President of OAS. This acquisition establishes Ondas' Israeli footprint that will prove critical for all subsequent acquisitions.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2022</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">DroneHunter Proven vs Group 1-3 Threats + DC Office</div><div class="tl-detail">DroneHunter validated against the full spectrum of Group 1, 2, and 3 drone threats — including the Iranian-made Shahed-136 kamikaze drone that Russia uses extensively in Ukraine. This is critical operational validation: demonstrating effectiveness against a drone being used to attack civilian infrastructure in an active war zone. DC metro office opened (December) to expand government relations. Greer Carper (ex-Boeing investing principal) hired as CFO. Executive team expanded with Matt Quinn (former Deputy Assistant Director, Secret Service Office of Protective Operations). SkyDome featured at NATO event.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2023</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Series B: $17.8M — Lockheed Martin Leads</div><div class="tl-detail">Lockheed Martin Ventures leads the round alongside South Korea's Hanwha Aerospace and AIM13/Crumpton Ventures. This is the highest-caliber defense industry validation a Series B company can receive. Lockheed Martin VP Chris Moran: the "investment signals our commitment to keeping pace with our customer's requirements, ensuring the U.S. and its allies stay ahead." Existing investors include Toshiba, Boeing, Mubadala, Signia, and DCVC. Expanded partnerships with utility companies for drone-based infrastructure monitoring.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2024</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Revenue Decline / Pre-Transformation</div><div class="tl-detail">Ondas' 2024 full-year revenue was $7.19 million — a 54.16% DECREASE from 2023's $15.69 million. Net losses of $42.42 million. Stock trading in the ~$2 range. The company is in the trough before its massive 2025 transformation. Ondas Networks is stalling as railroad deployments face timeline uncertainty. American Robotics/Airobotics have not yet scaled commercially. The company's fortunes are about to change dramatically.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">2024</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Operational Deployments in Ukraine + R40 Radar Launch</div><div class="tl-detail">Successful deployments of C-UAS systems in Ukraine protecting troops and critical infrastructure from FPVs to Shaheds. Launched the R40 radar — next-generation TrueView sensor. Upgraded SkyDome command-and-control software. Systems adopted by US Customs and Border Protection (CBP). MBDA partnership to enhance Sky Warden with new effector concept (July 2024). Systems deployed globally — military bases, airports, infrastructure worldwide. DroneHunter captures now exceeding 4,500 total units.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Q1-Q2 '25</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Iron Drone Acquired + Transformation Begins</div><div class="tl-detail">Ondas acquires Iron Drone, developer of the Iron Drone Raider counter-UAS platform. This is the acquisition that pivots Ondas into the counter-drone market — the Raider becomes the kinetic engagement layer of their System-of-Systems. Combat-proven in Israeli defense operations. Initial $8M military order received. Early 2025 equity raises begin. Stock starts its 350%+ rally from ~$2.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Q2-Q3 '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">CBP Adoption + Presidential Inauguration C-UAS</div><div class="tl-detail">Systems adopted by US Customs and Border Protection. Provided Counter-UAS services for the US Presidential Inauguration on January 20, 2025 — highlights trusted position in highest-profile national security events. Partnered with New Jersey State Police and DoD on New Jersey drone incursion response (the incident that brought domestic C-UAS awareness to mainstream). New facility planning begins.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Jun '25</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">$855M Equity Raise Begins</div><div class="tl-detail">Between June and November 2025, Ondas raises approximately $855 million through four equity offerings and warrant/option exercises. This transforms the balance sheet from cash-constrained to one of the strongest in the entire defense tech sector. The capital enables the acquisition spree that follows. Eric Brock: "We've raised approximately $855,000,000 since June to support our growth plan. We believe Ondas now has one of the strongest balance sheets in the industry."</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Jun '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">New 51,000 sq ft HQ + Manufacturing Opened</div><div class="tl-detail">New state-of-the-art headquarters and manufacturing facility in Lindon, Utah officially opened. More than doubles previous capacity. Replaces 6th-floor office in Pleasant Grove. Includes 10,000 sq ft dedicated manufacturing space and on-site flight testing areas — engineers and manufacturing under one roof. COO Jim Housinger: "We've eliminated the inefficiencies of off-site testing and fragmented production. Now our engineers and manufacturing teams are under one roof, with the ability to build, test, rework, and ship—all in the same day."</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Jul '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">$30.5M Funding Round + Key Hires</div><div class="tl-detail">Raises $30.5 million to support surging demand from defense and government clients. Capital targets scaled manufacturing, enhanced AI target classification, and deployments in critical regions. Also exploring radar miniaturization and counter-swarm tech. Shane Shamblin appointed SVP of US Sales Operations. Investors include national security-focused venture firms and institutional partners.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Q3 '25</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Record Q3: $10.1M Revenue + Acquisition Blitz</div><div class="tl-detail">Record quarter: $10.1M revenue, up 582% YoY and 60% QoQ. Simultaneously closes or announces multiple acquisitions: Sentrycs ($125M cash + $100M stock), Apeiro Motion, 4M Defense, S.P.O., Insight Intelligent Sensors. Established partnership with Rift Dynamics for exclusive US distribution of Wåsp attritable FPV drone (initial order: 500 units). Iron Drone Raider selected by Securiton Germany for German Armed Forces integration. INTERPOL counter-UAS exercise participation. Revenue target raised from $25M to $36M for 2025. 2026 preliminary target: $110M.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Oct '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">12 SkyDome Systems to Europe & Middle East</div><div class="tl-detail">Orders from US allies in Europe and Middle East for a dozen complete SkyDome counter-UAS systems to protect critical defense installations. Doubles Q3 2024 deliveries. These are full end-to-end systems (radar + interceptors + C2 software), not just components. Demonstrates growing international demand outside the US government market.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Nov '25</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">$16.4M in European Airport Orders</div><div class="tl-detail">Two separate ~$8.2M orders from the same major European security agency to protect two of Europe's largest international airports with Iron Drone Raider systems. Airobotics serves as prime contractor. Repeat order from same customer within two weeks — strong validation. These are the largest single product orders in Ondas' history at that point.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Nov '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">G-TEAD Marketplace Selection</div><div class="tl-detail">Selected as one of the FIRST companies admitted to the US Army's new Global Tactical Edge Acquisition Directorate (G-TEAD) Marketplace. This designation enables competition-free procurement by authorized commanders — acquiring Fortem systems in "weeks rather than years." G-TEAD is central to the Army's acquisition modernization, operating under authorities like 10 U.S.C. § 4022(f). NATO and allied agencies may also order through the Marketplace.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Nov '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">FireThorn Munition Deployed in Ukraine</div><div class="tl-detail">Fortem successfully designed, built, and launched the new FireThorn ground-launched low-altitude defense munition drone into service in under six months. Currently deployed in Ukraine. This is Fortem's expansion into LETHAL effects — complementing the non-lethal net-capture approach of DroneHunter. Significant partner/customer growth opportunities rapidly expanding demand and market pipeline.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Dec '25</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Roboteam Acquired + Border Tender Won</div><div class="tl-detail">Roboteam ($80M) acquired — global leader in tactical UGVs, 30+ countries, EOD/ISR/urban ops. Separately, OAS selected as prime contractor for major governmental border protection program: thousands of autonomous drones over two years for persistent ISR, swarm-based response, and automated threat mitigation. Also: Southern States partnership for utility grid protection announced. Backlog hits $65.3M — 180% increase in 6 weeks.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Dec '25</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">Southern States Grid Protection Partnership</div><div class="tl-detail">Century-old grid equipment leader Southern States LLC (founded 1916, 100+ patents, world's largest manufacturer of high-voltage disconnect switches) integrates Fortem's ENTIRE SkyDome system — TrueView radar, SkyDome C2 software, DroneHunter F700 interceptors — into its new "Airspace Awareness" product line for electric utilities. This is a major channel partnership: Southern States' existing utility customer relationships become a distribution channel for Fortem's technology. Patrick James (Director of Grid Security, Southern States): "Fortem's technology adds a critical layer of situational awareness to our substation operational security suite."</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Jan '26</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">$1B Offering + Blue UAS + 2026 Target Raised</div><div class="tl-detail">$1 billion offering closed Jan 12 (~$959.2M net proceeds): 19M shares + 41.8M pre-funded warrants (60.8M total Common Stock Equivalents), with 121.6M additional warrants. Pro-forma cash exceeds $1.5B. Optimus drone approved for DCMA Blue UAS Cleared List (Jan 28) — rapid federal procurement. 2026 revenue target raised to $170–$180M (from $140M). Investor Day Jan 16. Preliminary 2025 revenue: $47.6–$49.6M (23% above prior target). Ondas Capital hosts UXS Showcase in Tallinn.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Jan '26</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">FIRST Replicator 2 Purchase + DroneHunter 5.0 Deliveries</div><div class="tl-detail">JIATF-401 (Joint Interagency Task Force 401, established August 2025 to lead Pentagon C-UAS coordination) selects DroneHunter as its FIRST acquisition under Replicator 2 — the Pentagon's fast-track initiative to field counter-drone capabilities. Two F700 systems, delivery by April. Brig. Gen. Matt Ross (JIATF-401 director): "We have just one measure of effectiveness: to deliver state-of-the-art counter-UAS capabilities to our warfighters both at home and abroad." Separately, first customer deliveries of DroneHunter 5.0 begin — fifth-generation features dual cameras, enhanced computing, multi-target autonomous engagement. "Replicator 2 is explicitly designed to move from an initial operational decision to broader deployment without restarting the acquisition process."</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Feb '26</div><div class="tl-line"><div class="tl-dot tl-dot-ondas"></div></div><div class="tl-content tl-ondas"><span class="badge badge-ondas">ONDS</span><div class="tl-title">Rotron Aero + APAC Contract + $30M Demining</div><div class="tl-detail">Definitive agreement (Feb 11) to acquire UK-based Rotron Aerospace (founded 2008) — adds Talon VTOL long-range UAS, Defendor autonomous attack system, propulsion technology, and UK/NATO footprint. Cash + stock deal. Airobotics secures strategic multi-phase defense contract in APAC (Feb 3). 4M Defense secures $30M multi-year demining program covering ~741 acres along Israel-Syria border (Feb 9) — one of the largest land-clearance projects ever in Israel. Filed prospectus to register 528,652 shares for stockholder resale (Feb 12). Singapore Airshow 2026 launch planned. Stock at ~$9.31, market cap ~$3.8B.</div></div></div>
+
+  <div class="tl-item"><div class="tl-year">Feb '26</div><div class="tl-line"><div class="tl-dot tl-dot-fortem"></div></div><div class="tl-content tl-fortem"><span class="badge badge-fortem">FORTEM</span><div class="tl-title">5-vs-5 Swarm Intercept + FIFA World Cup DHS Contract</div><div class="tl-detail">Feb 4: Completes first autonomous 5-vs-5 drone intercept with safe capture of every target. Five DroneHunter 5.0 interceptors under single SkyDome, zero human involvement, zero collateral. Feb 12: Receives multimillion-dollar DHS contract as the SOLE kinetic counter-drone provider for all 11 US venues at the 2026 FIFA World Cup (June–July). Second consecutive World Cup deployment (also Qatar 2022). Part of DHS $115M investment in counter-drone tech. 48 teams, 16 host cities, 1M+ visitors expected — one of the most complex security operations ever for a sporting event. Jon Gruen: "The threat posed by small drones is one of the most consequential shifts in security of our lifetime."</div></div></div>
+</section>
+
+<!-- ======== PRODUCTS ======== -->
+<section id="products">
+  <div class="stitle"><h2>Products & Technology</h2><div class="sub">What each company builds, sells, and deploys</div></div>
+
+  <h3 style="color:var(--ondas);font-family:'Playfair Display',serif;font-size:22px;margin-bottom:14px;">Ondas Product Portfolio</h3>
+  <div class="products-grid">
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">ISR</span><h4>Optimus System</h4><p>The first FAA-certified small UAS for fully automated BVLOS aerial security and data capture without an on-site human operator. Evolved from American Robotics' Scout System merged with Airobotics' technology. Drone-in-a-box platform with 11 onboard batteries, support for up to 9 mission payloads including thermal, multispectral, and LiDAR. Approved for DCMA Blue UAS Cleared List (Jan 28, 2026) enabling rapid federal procurement under NDAA-compliant UAS directory. Primary market: industrial monitoring, security, critical infrastructure. Revenue model includes hardware sales and Drone-as-a-Service (DaaS) subscriptions.</p><div class="prod-specs"><div class="prod-spec"><span>FAA Status</span><span style="color:var(--ondas)">First BVLOS automated</span></div><div class="prod-spec"><span>Blue UAS</span><span style="color:var(--green)">Approved Jan 2026</span></div><div class="prod-spec"><span>Payloads</span><span style="color:var(--ondas)">Up to 9</span></div><div class="prod-spec"><span>Origin</span><span style="color:var(--ondas)">American Robotics + Airobotics</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">C-UAS KINETIC</span><h4>Iron Drone Raider</h4><p>Autonomous counter-UAS interception platform providing the kinetic "hard kill" engagement layer in Ondas' System-of-Systems architecture. Uses net-based capture to neutralize hostile drones in urban/sensitive environments without debris risk. Combat-proven in Israeli defense operations. Deployed at two major European international airports ($16.4M in orders). Selected by Securiton Germany for German Armed Forces integration. Showcased at INTERPOL CUAS-IDICE 2025 exercise. Airobotics serves as prime contractor for all Iron Drone deployments, handling system integration, installation, and operational readiness.</p><div class="prod-specs"><div class="prod-spec"><span>Type</span><span style="color:var(--ondas)">Kinetic C-UAS interceptor</span></div><div class="prod-spec"><span>Combat</span><span style="color:var(--green)">Proven (Israel)</span></div><div class="prod-spec"><span>Airport Orders</span><span style="color:var(--ondas)">2 × $8.2M (Europe)</span></div><div class="prod-spec"><span>Integration</span><span style="color:var(--ondas)">Securiton (Germany)</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">C-UAS CYBER</span><h4>Sentrycs CoRF</h4><p>Cyber-over-RF (CoRF) and Protocol-Manipulation counter-UAS technology acquired November 2025 for ~$225M. Operates at the communication-protocol layer — identifies, tracks, and takes control of unauthorized drones within seconds. No jamming, no spoofing, no collateral interference to civilian communications. This is a "soft kill" capability that precisely neutralizes threats by hijacking the drone's control link. Deployed by Tier-1 defense, public safety, and security agencies across 25+ countries. Complements Iron Drone Raider: Sentrycs detects and controls, Iron Drone physically intercepts. Together they form a layered C-UAS solution covering both electronic and kinetic domains.</p><div class="prod-specs"><div class="prod-spec"><span>Method</span><span style="color:var(--ondas)">Protocol-layer takeover</span></div><div class="prod-spec"><span>Global Reach</span><span style="color:var(--ondas)">25+ countries</span></div><div class="prod-spec"><span>Acquisition Price</span><span style="color:var(--ondas)">~$225M (cash+stock)</span></div><div class="prod-spec"><span>Collateral</span><span style="color:var(--green)">Zero interference</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">GROUND</span><h4>Roboteam UGVs</h4><p>Combat-proven tactical unmanned ground vehicles used by military and security forces in 30+ countries. Portfolio includes rugged, modular robotic systems for reconnaissance, route clearance, explosive ordnance disposal (EOD), logistics support, and urban operations in complex/contested environments. Acquired December 2025 for ~$80M. Puts Ondas in competition with Teledyne FLIR and Boston Dynamics in tactical ground robotics.</p><div class="prod-specs"><div class="prod-spec"><span>Countries</span><span style="color:var(--ondas)">30+</span></div><div class="prod-spec"><span>Applications</span><span style="color:var(--ondas)">EOD, ISR, Route Clearance</span></div><div class="prod-spec"><span>Competitors</span><span style="color:var(--ondas)">Teledyne FLIR, Boston Dynamics</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">COMMS</span><h4>FullMAX SDR Platform</h4><p>Ondas Networks' original product: Software Defined Radio platform for private wide-area broadband based on IEEE 802.16t ("dot16") standard. Selected by AAR Wireless Communications Committee as the upgrade path for ALL AAR-owned railroad frequencies (900, 450, and now 160 MHz). Three Class 1 railroad Proof-of-Concept deployments launching Q4 2025/Q1 2026. Next-gen HoT/EoT specs incorporating dot16 expected 2026. Also targeting Indian rail market (first commercial deliveries early 2026). Revenue from Networks remains modest — this is a longer-term opportunity.</p><div class="prod-specs"><div class="prod-spec"><span>Standard</span><span style="color:var(--ondas)">IEEE 802.16t</span></div><div class="prod-spec"><span>Market</span><span style="color:var(--ondas)">Rail, Utilities, O&G</span></div><div class="prod-spec"><span>Status</span><span style="color:var(--yellow)">POCs deploying</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--ondas)"><span class="badge badge-ondas">GROUND + COMMS</span><h4>Apeiro Motion</h4><p>Israeli robotics innovator: advanced UGVs, quadrupedal robots, fiber-optic communication spools for radio-independent UAV/UGV operations. The fiber-optic spools are particularly significant — combat-proven on Ukrainian battlefields, they provide secure, jam-proof connectivity when RF communications are denied or degraded. New NDAA-compliant Made-in-USA production line at American Robotics. US-sourced materials, proprietary packing process.</p><div class="prod-specs"><div class="prod-spec"><span>Key Product</span><span style="color:var(--ondas)">Fiber-optic spools</span></div><div class="prod-spec"><span>Advantage</span><span style="color:var(--green)">Jam-proof comms</span></div><div class="prod-spec"><span>Production</span><span style="color:var(--ondas)">Made in USA (Q4 2025+)</span></div></div></div>
+  </div>
+
+  <h3 style="color:var(--fortem);font-family:'Playfair Display',serif;font-size:22px;margin:28px 0 14px;">Fortem Product Portfolio</h3>
+  <div class="products-grid">
+    <div class="prod-card" style="border-top:3px solid var(--fortem)"><span class="badge badge-fortem">C-UAS KINETIC</span><h4>DroneHunter® F700 (Gen 5.0)</h4><p>Fully autonomous BVLOS hexcopter interceptor — the flagship product. Uses onboard TrueView radar, AI, and proprietary guidance to detect, track, classify, and capture intruder drones with tethered nets at safe stand-off distance from protected venues. Gen 5.0 (deliveries began Jan 2026) features dual onboard cameras, enhanced computing for multi-target engagement, redesigned airframe and landing gear, optional 4-net-gun configuration (double the standard 2). SkyDome can coordinate up to 5 DroneHunters against 5 simultaneous threats. The ONLY drone-on-drone kinetic interceptor authorized for deployment in US airspace. 5,500+ captures across 70,000+ test flights. Reusable — captures and tows drone to designated location for forensic analysis rather than destroying it mid-air. Selected as sole kinetic C-UAS for both 2022 Qatar and 2026 US FIFA World Cups.</p><div class="prod-specs"><div class="prod-spec"><span>Generations</span><span style="color:var(--fortem)">5 (latest Jan 2026)</span></div><div class="prod-spec"><span>Total Captures</span><span style="color:var(--fortem)">5,500+</span></div><div class="prod-spec"><span>Test Flights</span><span style="color:var(--fortem)">70,000+</span></div><div class="prod-spec"><span>US Authorization</span><span style="color:var(--green)">ONLY authorized</span></div><div class="prod-spec"><span>Multi-target</span><span style="color:var(--fortem)">5 simultaneous</span></div><div class="prod-spec"><span>Replicator 2</span><span style="color:var(--green)">First purchase</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--fortem)"><span class="badge badge-fortem">RADAR</span><h4>TrueView® Radar (R30, R40)</h4><p>True AESA (Active Electronically Scanned Array) radar with AI at the edge and onboard GPU. Provides 360° coverage for small drone detection in cluttered urban/battlefield environments where traditional radar fails. R30 has been the workhorse; R40 is the latest generation (launched 2024) with enhanced detection and classification capabilities. Working toward FIRST FAA-certified radar system designed to enable unmanned platforms to operate safely in commercial airspace — a collaboration with "leading aerospace innovators." This FAA certification effort represents a potential second major market beyond C-UAS: Advanced Air Mobility (AAM). The radar is the foundational technology — everything else in Fortem's system depends on TrueView's ability to detect and classify threats.</p><div class="prod-specs"><div class="prod-spec"><span>Type</span><span style="color:var(--fortem)">AESA Radar</span></div><div class="prod-spec"><span>Coverage</span><span style="color:var(--fortem)">360°</span></div><div class="prod-spec"><span>Computing</span><span style="color:var(--fortem)">Edge AI with GPU</span></div><div class="prod-spec"><span>FAA Cert</span><span style="color:var(--yellow)">In progress (would be first)</span></div><div class="prod-spec"><span>Models</span><span style="color:var(--fortem)">R30, R40</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--fortem)"><span class="badge badge-fortem">C2 SOFTWARE</span><h4>SkyDome® Manager</h4><p>AI-powered command-and-control platform that autonomously monitors airspace, plans intercepts, sequences and coordinates multiple DroneHunters simultaneously. Recently demonstrated 5-vs-5 autonomous intercept coordination — SkyDome planned, sequenced, and coordinated all five intercepts with NO human involvement. Integrates with existing military C2 systems. New path-planning engine accounts for complex airspace constraints and dynamically deconflicts multiple DroneHunters using airspace separation techniques. Minimizes time aloft while maximizing intercept efficiency. This is the "brain" that makes Fortem's system scalable — without SkyDome, each DroneHunter would need a human operator.</p><div class="prod-specs"><div class="prod-spec"><span>Type</span><span style="color:var(--fortem)">AI C2 Software</span></div><div class="prod-spec"><span>Multi-drone</span><span style="color:var(--fortem)">5 simultaneous</span></div><div class="prod-spec"><span>Autonomy</span><span style="color:var(--green)">Zero human involvement</span></div><div class="prod-spec"><span>Integration</span><span style="color:var(--fortem)">Existing C2 systems</span></div></div></div>
+
+    <div class="prod-card" style="border-top:3px solid var(--fortem)"><span class="badge badge-fortem">C-UAS LETHAL</span><h4>FireThorn® Munition</h4><p>Ground-launched low-altitude defense munition drone. Designed, built, and put into service in under 6 months — demonstrates Fortem's rapid development cycle. Currently deployed in Ukraine with rapidly expanding customer base. Represents Fortem's strategic expansion beyond non-lethal net capture into kinetic lethal effects. Key for military customers who need a kill option alongside the capture option. The dual capability (non-lethal DroneHunter + lethal FireThorn) gives operators flexible rules of engagement.</p><div class="prod-specs"><div class="prod-spec"><span>Type</span><span style="color:var(--fortem)">Lethal C-UAS munition</span></div><div class="prod-spec"><span>Dev Time</span><span style="color:var(--green)">&lt;6 months</span></div><div class="prod-spec"><span>Deployment</span><span style="color:var(--fortem)">Ukraine (active)</span></div></div></div>
+  </div>
+
+  <div class="callout">
+    <span class="label" style="color:var(--yellow);">Product Strategy Contrast</span>
+    <strong>Ondas</strong> has assembled the broadest portfolio in the sector through acquisitions — covering aerial ISR (Optimus), kinetic C-UAS (Iron Drone Raider), electronic/cyber C-UAS (Sentrycs CoRF), ground robotics (Roboteam, Apeiro), demining (4M Defense), optical sensors (S.P.O., Insight), fiber-optic comms (Apeiro), attack drones (Rift Wåsp, pending Rotron Aero), and private wireless (FullMAX). The risk is integration complexity across 10+ acquired companies in multiple countries. The upside: offering customers a single vendor for the entire multi-domain stack.<br><br>
+    <strong>Fortem</strong> built fewer products but each is deeply integrated with the others. The SkyDome System is end-to-end by design — TrueView radar, DroneHunter interceptor, and SkyDome Manager software all share the same AI layer and data protocols. No integration seams between components from different companies. Critical distinction: <strong>Fortem is the ONLY company that builds its own AESA radar specifically optimized for small drone detection.</strong> Ondas does not have a proprietary radar — their detection capabilities come from Sentrycs (RF/cyber), Insight (optical/EO), and potentially partner radars. Fortem also uniquely holds authorization to deploy drone-on-drone kinetic interceptors in US airspace — a regulatory moat that no competitor has replicated.
+  </div>
+</section>
+
+<!-- ======== FINANCIALS ======== -->
+<section id="financials">
+  <div class="stitle"><h2>Financial Comparison</h2><div class="sub">Revenue, capital, valuation & trajectory</div></div>
+
+  <table class="comp-table">
+    <thead><tr><th>Metric</th><th class="ondas-col">Ondas (ONDS)</th><th class="fortem-col">Fortem Technologies</th></tr></thead>
+    <tbody>
+      <tr><td>Public / Private</td><td>NASDAQ: ONDS</td><td>Private (Series B)</td></tr>
+      <tr><td>Market Cap / Valuation</td><td>~$3.8B (Feb 13, 2026)</td><td>Not disclosed; ~$79M total raised</td></tr>
+      <tr><td>Stock Price</td><td>~$9.31 (Feb 13, 2026). 52-wk range: ~$2 to $16+</td><td>N/A — private</td></tr>
+      <tr><td>Shares Outstanding</td><td>~424M (massive dilution from offerings)</td><td>N/A</td></tr>
+      <tr><td>2024 Full Year Revenue</td><td>$7.19M (↓54% from 2023's $15.69M)</td><td>Not disclosed</td></tr>
+      <tr><td>Q3 2025 Revenue</td><td class="hl-ondas">$10.1M (+582% YoY, +60% QoQ)</td><td>Not disclosed</td></tr>
+      <tr><td>TTM Revenue (as of Sep '25)</td><td>$24.7M</td><td>~$33.4M (per Latka)</td></tr>
+      <tr><td>2025E Full Year Revenue</td><td class="hl-ondas">$47.6–$49.6M (preliminary, unaudited)</td><td>Not disclosed</td></tr>
+      <tr><td>2026 Revenue Target</td><td class="hl-ondas">$170–$180M (raised from $140M)</td><td>Not disclosed</td></tr>
+      <tr><td>Cash Position</td><td class="hl-ondas">Pro-forma >$1.5B (as of Dec 31, 2025 — latest quarter-end reported; includes $959.2M net proceeds from Jan 12 offering)</td><td>Not disclosed</td></tr>
+      <tr><td>Total Capital Raised</td><td>~$1.85B+ (equity, 2025–2026 alone)</td><td>~$69–$79M (all-time VC)</td></tr>
+      <tr><td>Backlog</td><td>$65.3M (Dec 31, 2025; +180% in 6 weeks)</td><td>Not disclosed</td></tr>
+      <tr><td>Q3 2025 Net Loss</td><td>$7.5M loss (improved from $9.5M Q3 2024)</td><td>Not disclosed</td></tr>
+      <tr><td>2024 Net Loss</td><td>$42.42M</td><td>Not disclosed</td></tr>
+      <tr><td>Gross Margin Target</td><td>50%</td><td>Not disclosed</td></tr>
+      <tr><td>EBITDA Target</td><td>Positive in 2H 2026</td><td>Not disclosed</td></tr>
+      <tr><td>Employees</td><td>~108–113 (pre-acquisitions)</td><td>~119–137</td></tr>
+      <tr><td>Revenue per Employee</td><td>~$420–$460K (2026 target basis)</td><td class="hl-fortem">~$244–$281K (on lower capital base)</td></tr>
+      <tr><td>Capital Efficiency</td><td>$49.6M rev on $1.85B raised = 2.7% return</td><td class="hl-fortem">$33.4M rev on $79M raised = 42.3% return</td></tr>
+      <tr><td>Price/Sales (2025E)</td><td>~77x (using $49.6M rev, $3.8B mkt cap)</td><td>N/A — private</td></tr>
+      <tr><td>Price/Sales (2026E)</td><td>~21–22x (using $175M rev, $3.8B mkt cap)</td><td>N/A</td></tr>
+      <tr><td>Analyst Target</td><td>$19.00 avg (5 analysts, "Strong Buy")</td><td>N/A</td></tr>
+      <tr><td>Warrant Dilution Risk</td><td class="hl-ondas">~$3.4B in potential additional dilution if all warrants exercised</td><td>N/A</td></tr>
+      <tr><td>M&A Pipeline</td><td>20+ targets, $500M+ potential revenue, 7 advanced</td><td>Zero acquisitions ever</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="label" style="color:var(--red);">Critical Capital Structure Analysis</span>
+    The capital efficiency contrast is striking. <strong>Fortem has generated approximately $33.4M in revenue on $79M in total funding — a 42.3% capital return ratio. Ondas has generated approximately $49.6M in 2025 revenue on $1.85B+ in capital raised — a 2.7% capital return ratio.</strong> The delta is explained by Ondas' strategy: the capital isn't meant to generate immediate revenue returns but to acquire companies, build a war chest, and position for a massive revenue ramp ($170–$180M in 2026). If Ondas hits its 2026 target, the math improves to ~9.5% — still below Fortem's efficiency but with a much larger revenue base and broader product portfolio. The risk: if 2026 targets are missed, the $3.8B market cap on $50M in trailing revenue with $1.85B in dilutive capital raises becomes extremely difficult to justify. Ondas also has ~$3.4 billion in potential additional dilution if all warrants are exercised. One market observer quoted in Israeli media compared it to "the SPAC wave at the beginning of the decade."
+  </div>
+</section>
+
+<!-- ======== CONTRACTS ======== -->
+<section id="contracts">
+  <div class="stitle"><h2>Government & Military Contracts</h2><div class="sub">Who's buying what — the validation that matters</div></div>
+
+  <div class="dual">
+    <div class="card" style="border-top:3px solid var(--ondas)">
+      <span class="badge badge-ondas">ONDS</span>
+      <h4 style="margin:10px 0;font-family:'Playfair Display',serif">Government Wins</h4>
+      <ul class="detail-list">
+        <li><strong>Blue UAS Cleared List (Jan 2026)</strong> — Optimus drone approved for rapid federal procurement under DoW NDAA-compliant UAS directory. Confirms cybersecurity, supply-chain integrity, and operational reliability standards.</li>
+        <li><strong>European Airport C-UAS — $16.4M (Nov–Dec 2025)</strong> — Two $8.2M orders from same major European security agency for Iron Drone Raider deployment at two of Europe's largest international airports. Repeat customer within 2 weeks.</li>
+        <li><strong>Autonomous Border Protection Tender (Dec 2025)</strong> — OAS selected as prime contractor for major governmental entity. Multi-phase, two-year program culminating in deployment of thousands of autonomous drones. Persistent ISR, swarm response, automated threat mitigation.</li>
+        <li><strong>Asia-Pacific Defense Contract (Feb 2026)</strong> — Airobotics secures multi-phase defense contract from governmental customer in APAC. Initial deliveries beginning 2026.</li>
+        <li><strong>4M Defense Demining — $30M (Feb 9, 2026)</strong> — Multi-year smart demining program covering ~741 acres along Israel-Syria border, one of the largest land-clearance projects ever in Israel. Up to 3-year execution with extensions. Reference program for future global deployments.</li>
+        <li><strong>"Drone Hives" Project</strong> — Israel selected Airobotics subsidiary for national Drone Hives initiative.</li>
+        <li><strong>Securiton Germany</strong> — Iron Drone Raider selected by Securiton, leading integration partner to the German Armed Forces.</li>
+        <li><strong>INTERPOL CUAS-IDICE 2025</strong> — Iron Drone Raider showcased at international counter-UAS exercise organized by UAS Norway with INTERPOL.</li>
+        <li><strong>AAR Railroad Standard</strong> — IEEE 802.16t (dot16) selected as wireless upgrade path for all AAR-owned frequencies. Three Class 1 railroad POCs deploying.</li>
+        <li><strong>Indian Rail Market</strong> — Next-gen HoT systems for India; commercial deliveries early 2026.</li>
+      </ul>
+    </div>
+
+    <div class="card" style="border-top:3px solid var(--fortem)">
+      <span class="badge badge-fortem">FORTEM</span>
+      <h4 style="margin:10px 0;font-family:'Playfair Display',serif">Government Wins</h4>
+      <ul class="detail-list">
+        <li><strong>2026 FIFA World Cup — DHS Contract (Feb 12, 2026)</strong> — Multimillion-dollar DHS order as the SOLE kinetic counter-drone provider for all 11 US World Cup venues (June–July 2026). Second consecutive FIFA World Cup deployment (also Qatar 2022). Part of DHS $115M investment in counter-drone tech for World Cup and America's 250th birthday celebrations. 48 teams, 16 cities, 1M+ expected visitors.</li>
+        <li><strong>Replicator 2 — FIRST Purchase (Jan 2026)</strong> — JIATF-401 selects DroneHunter as the FIRST acquisition under the Pentagon's fast-track counter-drone initiative. Two F700 systems, delivery by April. Creates pathway for scaled deployment without restarting acquisition process. Brig. Gen. Matt Ross: "This purchase of the DroneHunter system is a key first step in accomplishing our Replicator 2 mission."</li>
+        <li><strong>G-TEAD Marketplace (Nov 2025)</strong> — Among first companies on Army's new Global Tactical Edge Acquisition Directorate Marketplace. Enables competition-free procurement in weeks. Available to all US govt agencies with contracting authority. NATO/allied agencies may also order.</li>
+        <li><strong>US CBP/Border Patrol</strong> — Systems adopted by US Customs and Border Protection.</li>
+        <li><strong>Presidential Inauguration (Jan 2025)</strong> — Provided C-UAS services for the US Presidential Inauguration. Trusted position in highest-profile national security events.</li>
+        <li><strong>Ukraine Operational Deployments</strong> — Active combat deployments protecting troops and infrastructure from FPVs to Shaheds. DroneHunter captures in active conflict zones. FireThorn munition also deployed in Ukraine.</li>
+        <li><strong>NJ Drone Incursion Response</strong> — Partnered with New Jersey State Police and DoD on drone incursion investigations (late 2024). The incident that brought domestic C-UAS to national attention.</li>
+        <li><strong>12 SkyDome Systems — Europe & Middle East (Oct 2025)</strong> — Orders from US allies for dozen complete C-UAS systems for defense installations.</li>
+        <li><strong>US Army xTechSearch Five (2020)</strong> — Selected to advance to Phase Two of competitive program.</li>
+        <li><strong>NATO Events</strong> — SkyDome Solution featured at NATO events (2022+).</li>
+        <li><strong>Southern States Grid Protection (Dec 2025)</strong> — Partnership with Southern States LLC to protect US power grid infrastructure from drone threats.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="label" style="color:var(--yellow);">Government Validation Assessment</span>
+    <strong style="color:var(--fortem)">Fortem's government validation portfolio is now arguably the strongest in the C-UAS sector.</strong> Replicator 2 first-purchase (Pentagon's fast-track C-UAS program). G-TEAD Marketplace (competition-free Army procurement). CBP adoption. Presidential Inauguration security provider. And now: sole kinetic counter-drone provider for the 2026 FIFA World Cup via DHS contract — the second consecutive World Cup deployment after Qatar 2022, part of a $115M DHS counter-drone investment. Combined, these represent five separate validated US government procurement pathways plus the highest-visibility global sporting event security contract available. <br><br>
+    <strong style="color:var(--ondas)">Ondas' strongest government traction is international</strong> — European airports, Asia-Pacific defense, Israeli programs (demining, Drone Hives, border protection). The Blue UAS listing for Optimus is significant but applies to the ISR drone, not the C-UAS interceptor. The geographic split is notable and potentially complementary from a market perspective: <strong>Fortem dominates US government channels; Ondas dominates international/allied markets through its Israeli subsidiaries.</strong> Both have Ukraine operational experience, though Fortem's is more direct (5,500+ captures including in-theater). Ondas' Ukraine connection is primarily through Ondas Capital's "Technology Bridge" investment strategy and combat-proven technologies from portfolio companies.
+  </div>
+</section>
+
+<!-- ======== MARKET ======== -->
+<section id="market">
+  <div class="stitle"><h2>Market Landscape & TAM</h2><div class="sub">The $20+ billion race everyone wants to win</div></div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">C-UAS Market 2025</div><div class="stat-val">$6.6B</div><div class="stat-sub">MarketsandMarkets est.</div></div>
+    <div class="stat"><div class="stat-label">C-UAS Market 2030</div><div class="stat-val" style="color:var(--green)">$20.3B</div><div class="stat-sub">25.1% CAGR</div></div>
+    <div class="stat"><div class="stat-label">Anti-Drone 2034</div><div class="stat-val">$16.5B</div><div class="stat-sub">Fortune / broader definition</div></div>
+    <div class="stat"><div class="stat-label">DroneShield TAM</div><div class="stat-val" style="color:var(--yellow)">$63B</div><div class="stat-sub">Total addressable CUxS market</div></div>
+  </div>
+
+  <div class="card" style="font-size:13.5px;line-height:1.8;">
+    <p style="margin-bottom:14px;"><strong>Market Drivers:</strong> The counter-UAS market is at an inflection point driven by converging factors that create what multiple analysts describe as a "perfect storm" of demand:</p>
+    <p style="margin-bottom:10px;"><strong style="color:var(--text)">1. Ukraine War Effect:</strong> The defining catalyst. Inexpensive drones ($1,000–$50,000) now threaten multi-billion-dollar assets. Iranian Shahed kamikaze drones, FPV attack drones, and emerging swarm tactics have fundamentally changed air defense doctrine for every military globally. Counter-drone is no longer niche perimeter security — it's core air defense.</p>
+    <p style="margin-bottom:10px;"><strong style="color:var(--text)">2. Domestic Threats Materialized:</strong> The New Jersey drone incursion incident (late 2024) brought C-UAS into mainstream American awareness. Congress responded: the 2025 NDAA expanded counter-UAS authorities. The Pentagon stood up JIATF-401 in August 2025 specifically to coordinate counter-drone efforts across the entire War Department. DHS committed $115 million in counter-drone technology for the 2026 FIFA World Cup and America's 250th birthday celebrations — establishing a "Golden Dome" concept for domestic airspace protection.</p>
+    <p style="margin-bottom:10px;"><strong style="color:var(--text)">3. Critical Infrastructure:</strong> Utilities, airports, and energy companies are investing in drone protection. Insurance companies are beginning to require anti-drone systems at stadiums and public venues before issuing event coverage.</p>
+    <p style="margin-bottom:10px;"><strong style="color:var(--text)">4. Pentagon Procurement Reform:</strong> Replicator 2 and G-TEAD represent a new model: instead of 5-year acquisition cycles, the DoD is creating mechanisms to field C-UAS systems in weeks/months. This benefits agile companies like Fortem and Ondas over traditional defense primes.</p>
+    <p><strong style="color:var(--text)">5. Global Proliferation:</strong> NATO members, Middle Eastern allies, Asia-Pacific nations — everyone is buying C-UAS. North America holds 41% of the market. Asia-Pacific is the fastest growing at 25.66% CAGR. The conflict in Gaza/Israel has created additional urgency in the Middle East.</p>
+  </div>
+</section>
+
+<!-- ======== COMPARABLES ======== -->
+<section id="comps">
+  <div class="stitle"><h2>Industry Comparables</h2><div class="sub">The competitive landscape — who else matters</div></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">AeroVironment (NASDAQ: AVAV)</strong> — <span class="badge badge-green" style="margin-left:6px">~$8B+ MKT CAP</span><p>The closest large-cap peer. Won $95.9M US Army contract for Freedom Eagle (FE-1) kinetic C-UAS interceptor in October 2025. Makes Switchblade loitering munitions (used extensively in Ukraine). Acquired BlueHalo in 2024/2025 to expand C-UAS and EW capabilities. Revenue north of $700M. The scale benchmark both Ondas and Fortem are aiming toward. AeroVironment is what Ondas wants to become at scale; its acquisition strategy (BlueHalo) mirrors Ondas' approach.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">Anduril Industries</strong> — <span class="badge badge-green" style="margin-left:6px">~$14B+ VALUATION (PRIVATE)</span><p>The defense-tech unicorn. Won the US Army's C-UAS Fire Control Solution competition in October 2025 — this is the software backbone that will integrate and coordinate C-UAS systems across the Army. Lattice OS is their AI platform for autonomous systems. Building a massive manufacturing facility in Ohio. $1.5B+ raised from Founders Fund, a16z, and others. Relevant because Lattice competes directly with both SkyDome Manager (Fortem) and Ondas' system-of-systems architecture as the C2/coordination layer. If Anduril's fire control solution becomes the standard, both Ondas and Fortem products would need to integrate with it.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">DroneShield (ASX: DRO)</strong> — <span class="badge badge-green" style="margin-left:6px">AUSTRALIAN PUBLIC</span><p>Major C-UAS detection and electronic warfare provider. Published the $63B TAM report for CUxS. Products include DroneGun (handheld jammer), DroneSentry (fixed detection), and AI-powered threat classification. Growing rapidly in Asia-Pacific and Middle East markets. Provides a useful international comparable for detection-focused C-UAS. Demonstrates the viability of public-market C-UAS pure-plays.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">Dedrone (Acquired by Axon/AXON)</strong><p>Was private; acquired by Axon (the Taser/body-camera company) in 2024. Focused on airspace security software and sensor fusion — detection rather than interception. Axon's acquisition shows strategic acquirer appetite for C-UAS companies and the convergence of law enforcement tech with counter-drone capabilities. Dedrone's integration into Axon's ecosystem demonstrates the commercial/LEO pathway for C-UAS.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">D-Fend Solutions</strong> — <span class="badge badge-green" style="margin-left:6px">PRIVATE / ISRAELI</span><p>Direct competitor to Ondas' Sentrycs subsidiary. Specializes in RF-based counter-drone cyber-takeover technology. Named as a top competitor to both Fortem and Sentrycs in multiple industry reports. Demonstrates the depth of Israeli C-UAS innovation ecosystem that Ondas is tapping through its acquisitions.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">Rafael Advanced Defense Systems</strong> — <span class="badge badge-green" style="margin-left:6px">ISRAELI STATE-OWNED</span><p>Makes Iron Dome — the world's most famous missile defense system. Introduced mobile C-UAS on Plasan StormRider in May 2025. Won $60M European NATO C-UAS contract. Relevant because: (1) Ondas' OAS Co-CEO Oshri Lugassy previously was VP at Rafael, (2) Ondas reportedly attempted to acquire the Iron Dome's software company — blocked by Israeli Defense Ministry in Jan 2026. Rafael represents the establishment Israeli defense industry; Ondas represents the startup-acquisition approach to accessing that same ecosystem.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">L3Harris Technologies (NYSE: LHX)</strong> — <span class="badge badge-green" style="margin-left:6px">~$50B+ MKT CAP</span><p>Major US defense prime. UAS TRACER combines ML classifiers with SDR radar. Provides context for the "big prime" competition both Ondas and Fortem face. L3Harris itself was formed through a roll-up strategy similar to what Ondas is attempting — a model for what Ondas could become if execution succeeds. Could also be a potential acquirer of either company.</p></div>
+
+  <div class="comp-snippet"><strong style="color:var(--text)">Epirus (Private)</strong><p>Develops directed-energy (microwave) C-UAS systems. $515M+ raised. Represents the technology threat to kinetic C-UAS: if directed energy matures, it could make both DroneHunter and Iron Drone Raider less relevant for certain use cases. Currently less mature than kinetic approaches but theoretically capable of defeating entire swarms simultaneously.</p></div>
+</section>
+
+<!-- ======== ANALYSIS ======== -->
+<section id="analysis">
+  <div class="stitle"><h2>Comparative Analysis</h2><div class="sub">Strengths, risks, and the road ahead</div></div>
+
+  <div class="dual" style="margin-bottom:20px;">
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="badge badge-ondas">ONDS</span><span class="badge badge-green">STRENGTHS</span></div>
+      <ul class="detail-list">
+        <li><strong>$1.5B+ cash</strong> — unmatched war chest in C-UAS sector. Only defense primes have more capital to deploy</li>
+        <li><strong>Broadest product portfolio</strong> — air + ground + cyber + ISR + comms + demining + optics. Single-vendor multi-domain solution</li>
+        <li><strong>FAA-first BVLOS certification</strong> (Optimus) + Blue UAS listing for federal procurement</li>
+        <li><strong>Israeli military DNA</strong> through Airobotics, Iron Drone, Sentrycs, Apeiro, Roboteam — combat-proven technologies</li>
+        <li><strong>Revenue trajectory</strong>: $1.5M → $10.1M → $170-180M target. 582% YoY growth in Q3 2025</li>
+        <li><strong>Ondas Capital $150M</strong> — Technology Bridge sourcing Ukrainian combat-tested tech for Western markets</li>
+        <li><strong>Public market currency</strong> enables acquisition-led scale impossible for private competitors</li>
+        <li><strong>Strong analyst support</strong> — 5 analysts "Strong Buy" with $19.00 avg target (101% upside)</li>
+        <li><strong>Global presence</strong> — offices in US, Israel, India. Customers across Europe, Asia-Pacific, Middle East</li>
+        <li><strong>Railroad opportunity</strong> — dot16 standard adoption creates long-term recurring revenue base if executed</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green)">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="badge badge-fortem">FORTEM</span><span class="badge badge-green">STRENGTHS</span></div>
+      <ul class="detail-list">
+        <li><strong>Only company authorized</strong> to deploy drone-on-drone kinetic interceptor in US airspace — singular regulatory moat</li>
+        <li><strong>Replicator 2 FIRST purchase</strong> — strongest possible Pentagon validation for operational readiness</li>
+        <li><strong>2026 FIFA World Cup DHS contract</strong> — sole kinetic C-UAS provider for all 11 US venues. Second consecutive World Cup (Qatar 2022). Highest-visibility global security event validation</li>
+        <li><strong>G-TEAD Marketplace</strong> — competition-free Army procurement in weeks not years</li>
+        <li><strong>Deeply integrated end-to-end system</strong> — radar + interceptor + C2 all developed in-house with no integration seams</li>
+        <li><strong>70,000+ test flights, 5,500+ captures</strong> — unmatched operational dataset for AI training and product refinement</li>
+        <li><strong>World-class investors</strong>: Lockheed Martin, Boeing, Toshiba — strategic partners, not just financiers</li>
+        <li><strong>Capital efficiency</strong>: ~$33.4M revenue on ~$79M raised (42.3%) vs Ondas' 2.7%</li>
+        <li><strong>5-vs-5 autonomous swarm intercept</strong> demonstrated Feb 2026 — bleeding edge of counter-swarm capability</li>
+        <li><strong>Proprietary AESA radar</strong> (TrueView) — neither Ondas nor most competitors build their own radar</li>
+        <li><strong>Dual lethality</strong>: non-lethal capture (DroneHunter) + lethal kill (FireThorn) gives operators flexible ROE</li>
+        <li><strong>51,000 sq ft facility</strong> doubles manufacturing at critical demand inflection point</li>
+        <li><strong>No dilution risk</strong> — private company, no public market share dilution concerns</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dual" style="margin-bottom:20px;">
+    <div class="card" style="border-top:3px solid var(--red)">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="badge badge-ondas">ONDS</span><span class="badge badge-red">RISKS</span></div>
+      <ul class="detail-list">
+        <li><strong>Massive dilution:</strong> 424M+ shares outstanding from repeated equity raises. $3.4B in potential additional dilution if warrants exercised. Existing shareholders have been heavily diluted.</li>
+        <li><strong>Integration risk:</strong> 10+ acquisitions across multiple countries and cultures in &lt;2 years. Most acquired companies are small Israeli startups with different operational practices. Integration is notoriously the hardest part of M&A.</li>
+        <li><strong>Valuation stretch:</strong> $3.8B market cap on $24.7M TTM revenue = 154x P/S. Even on 2026E ($175M), that's 21–22x. Market source: "This is how bubbles behave."</li>
+        <li><strong>Cash burn:</strong> $7.5M net loss in Q3 2025. $42.4M net loss in 2024. EBITDA positive target is 2H 2026 — still unprofitable today.</li>
+        <li><strong>Iron Dome acquisition blocked:</strong> Israeli Defense Ministry froze Ondas' ~$100M bid for Iron Dome software company. Signals regulatory risk on Israeli defense acquisitions.</li>
+        <li><strong>Revenue guidance risk:</strong> Trajectory from $7.19M (2024) → $49.6M (2025) → $175M (2026) requires near-flawless execution. Guidance has been raised repeatedly, raising expectations.</li>
+        <li><strong>Ondas Networks stalling:</strong> Original business (rail wireless) contributed modest revenue. Large network deployments facing "timeline uncertainty." Growth narrative entirely OAS-dependent.</li>
+        <li><strong>No proprietary radar:</strong> Unlike Fortem, Ondas doesn't build its own radar. Detection capabilities from acquired companies (Sentrycs/RF, Insight/optical) but no in-house AESA radar program.</li>
+        <li><strong>Leadership age:</strong> CFO Neil Laird is 72. Board skews older. OAS Co-CEO Lugassy is strong but the military-to-commercial transition of the portfolio companies is still underway.</li>
+        <li><strong>20+ company M&A pipeline:</strong> Ambitious, but execution on past acquisitions is still being proven. Risk of "acquisition addiction" — growing through M&A rather than organic execution.</li>
+      </ul>
+    </div>
+    <div class="card" style="border-top:3px solid var(--red)">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><span class="badge badge-fortem">FORTEM</span><span class="badge badge-red">RISKS</span></div>
+      <ul class="detail-list">
+        <li><strong>Private company:</strong> No public financial transparency. Revenue, profitability, burn rate, and customer metrics are unverifiable. All financial data comes from third-party estimates (Latka, PitchBook).</li>
+        <li><strong>Narrower product focus:</strong> No ground robotics, no UGV capability, no demining, no private wireless. If customers demand multi-domain bundled solutions, Fortem's single-domain approach could be disadvantaged.</li>
+        <li><strong>Limited capital:</strong> $79M total raised vs Ondas' $1.85B+. Scaling manufacturing across global markets may require significant additional capital. New facility helps but may not be enough.</li>
+        <li><strong>Replicator 2 scale question:</strong> Initial buy was only 2 DroneHunter F700 systems — symbolically important but small in dollar terms. Pathway to scaled procurement exists but is not guaranteed.</li>
+        <li><strong>Employee count:</strong> ~119–137 employees. Ondas' acquired workforce is likely 300+ across all subsidiaries. Fortem may be under-resourced to pursue global opportunities simultaneously.</li>
+        <li><strong>Competition intensifying:</strong> AeroVironment ($96M C-UAS contract), Anduril (C-UAS Fire Control winner), L3Harris, defense primes all investing heavily. The market is getting more crowded, not less.</li>
+        <li><strong>No IPO timeline:</strong> Investors have limited liquidity options. If Fortem remains private indefinitely, early investors face lock-up challenges.</li>
+        <li><strong>Directed energy threat:</strong> If technologies like Epirus' microwave systems mature, they could render kinetic interceptors less relevant for certain use cases (though nets remain superior for forensic capture).</li>
+        <li><strong>FireThorn maturity:</strong> Lethal munition product is new; proving reliability, securing export approvals, and scaling production across markets takes time.</li>
+        <li><strong>Single founder/CTO risk:</strong> Adam Robertson's technical vision drives the company. Key-man risk in a technically complex business.</li>
+      </ul>
+    </div>
+  </div>
+
+  <table class="comp-table">
+    <thead><tr><th>Key Differentiator</th><th class="ondas-col">Ondas</th><th class="fortem-col">Fortem</th></tr></thead>
+    <tbody>
+      <tr><td>Growth Strategy</td><td>Acquisition roll-up (10+ companies, $400M+ spent)</td><td>Organic in-house R&D (zero acquisitions ever)</td></tr>
+      <tr><td>C-UAS Approach</td><td>Kinetic (Iron Drone) + Cyber (Sentrycs) + Optical (Insight)</td><td>Kinetic net-capture (DroneHunter) + Lethal (FireThorn)</td></tr>
+      <tr><td>Proprietary Radar</td><td>No — relies on Sentrycs RF + Insight optical</td><td class="hl-fortem">Yes — TrueView AESA (in-house, FAA cert in progress)</td></tr>
+      <tr><td>US Military Validation</td><td>Blue UAS listing (Optimus ISR drone)</td><td class="hl-fortem">Replicator 2 First Purchase + G-TEAD</td></tr>
+      <tr><td>International Presence</td><td class="hl-ondas">Israel, Europe, APAC, India — deep multi-country operations</td><td>Ukraine, Middle East, East Asia, Europe — primarily deployment</td></tr>
+      <tr><td>Capital Position</td><td class="hl-ondas">$1.5B+ cash; can acquire aggressively</td><td>$79M raised; operationally efficient</td></tr>
+      <tr><td>Ground Robotics</td><td class="hl-ondas">Roboteam UGVs + Apeiro Motion (30+ countries)</td><td>None</td></tr>
+      <tr><td>US Airspace Authorization</td><td>Not specified for C-UAS interceptor</td><td class="hl-fortem">ONLY authorized kinetic drone-on-drone interceptor</td></tr>
+      <tr><td>Anti-Swarm Capability</td><td>Multi-layer architecture (Iron Drone + Sentrycs)</td><td class="hl-fortem">5-vs-5 autonomous swarm intercept demonstrated (Feb 2026)</td></tr>
+      <tr><td>Investor Caliber</td><td>Public market retail + institutional</td><td class="hl-fortem">Lockheed Martin, Boeing, Toshiba, DCVC, Mubadala</td></tr>
+      <tr><td>Revenue Transparency</td><td class="hl-ondas">SEC-audited public filings</td><td>Private — unverifiable estimates only</td></tr>
+      <tr><td>Operational Data</td><td>Limited public disclosure of capture/flight stats</td><td class="hl-fortem">70,000+ flights, 5,500+ captures (unmatched)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card" style="background:linear-gradient(135deg,var(--bg2),var(--bg3));padding:28px;margin-top:24px;">
+    <h3 class="serif" style="font-size:24px;margin-bottom:16px;">The Big Picture</h3>
+    <p style="font-size:14px;line-height:1.85;color:var(--text2);margin-bottom:16px;">These two companies are in the same market but playing entirely different games. <strong style="color:var(--ondas)">Ondas</strong> is making a massive, capital-intensive bet that the winner in autonomous defense will be the company that assembles the broadest integrated portfolio fastest. The vision: a one-stop-shop "system of systems" for any defense customer needing air, ground, cyber, ISR, and comms capabilities. This is the L3Harris/Leidos/L3 Technologies playbook: acquire, integrate, cross-sell. The execution risk is enormous — integrating 10+ companies across 3+ countries while scaling revenue from $7M (2024) to $175M (2026) in two years. If they pull it off, the platform could command significant enterprise value. If they don't, the $3.8B market cap on sub-$50M revenue with $1.85B in dilutive capital raises becomes a cautionary tale.</p>
+    <p style="font-size:14px;line-height:1.85;color:var(--text2);margin-bottom:16px;"><strong style="color:var(--fortem)">Fortem</strong> is playing the focused, product-excellence game. They've spent 8 years and $79M building the most operationally validated kinetic C-UAS system in the world — 70,000+ test flights, 5,500+ captures, the sole US airspace authorization for drone-on-drone interception. The Replicator 2 first-purchase designation is exactly the type of government stamp that creates multi-year procurement pipelines and pulls follow-on orders. Their strategic investors (Lockheed Martin, Boeing, Toshiba) also create potential acquisition or deep integration pathways — Fortem technology could end up inside Lockheed or Boeing platforms. The risk: they're bringing a specialized product to a market that may increasingly demand multi-domain solutions, and they lack the capital to acquire breadth.</p>
+    <p style="font-size:14px;line-height:1.85;color:var(--text2);margin-bottom:16px;">A potential future scenario worth considering: <strong style="color:var(--ondas)">Ondas dominates international/allied C-UAS markets</strong> (leveraging Israeli defense relationships and European/APAC traction), while <strong style="color:var(--fortem)">Fortem captures a disproportionate share of US domestic and homeland security C-UAS</strong> (leveraging Replicator 2, G-TEAD, CBP adoption, and its unique US airspace authorization). This isn't zero-sum — a $20B+ market by 2030 has room for both. They serve different buyers through different channels with different value propositions.</p>
+    <p style="font-size:14px;line-height:1.85;color:var(--text2);">Both could also be acquisition targets. Ondas for a defense prime wanting a turn-key autonomous division with Israeli R&D access. Fortem for a prime wanting the best kinetic interceptor, the best small-drone radar, and the strongest Pentagon C-UAS validation in the industry. The counter-UAS market is still in its early innings — and both companies are positioned to benefit from what multiple analysts describe as a generational defense spending cycle.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div style="margin-top:64px;padding-top:24px;border-top:1px solid var(--border);text-align:center;">
+  <div class="mono" style="font-size:11px;color:var(--text2);">DEEP RESEARCH REPORT &bull; FEBRUARY 13, 2026</div>
+  <div style="font-size:11px;color:rgba(139,150,173,0.5);margin-top:6px;max-width:600px;margin-left:auto;margin-right:auto;line-height:1.6;">Sources: SEC EDGAR filings, Ondas IR press releases, Fortem press releases, PitchBook, Tracxn, CB Insights, Crunchbase, MarketsandMarkets, Mordor Intelligence, Fortune Business Insights, DroneShield TAM Report, Calcalist, Defense Daily, DRONELIFE, Inside Unmanned Systems, Business Wire, Seeking Alpha. This is research, not investment advice.</div>
+</div>
+
+</main>
+
+<script>
+document.querySelectorAll('.expand-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const content = btn.nextElementSibling;
+    content.classList.toggle('show');
+    btn.querySelector('.arrow').textContent = content.classList.contains('show') ? '▲' : '▼';
+  });
+});
+</script>
+</body>
+</html>
